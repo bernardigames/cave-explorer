@@ -1,0 +1,65 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Data/
+
+# Asset Store tools
+/[Aa]ssets/AssetStoreTools*
+
+# IDE / generated project files
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash reports / builds
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# AI agent tooling
+/.agents/
+/.claude/
+/.cline/
+/.cursor/
+/.github/skills/
+/.grok/
+/.windsurf/
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+.env
+.env.*

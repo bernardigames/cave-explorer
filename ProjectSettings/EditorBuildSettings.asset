@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Level1_LimestoneHollows.unity
+    guid: 274c7caa081c8976da80354eb108b449
+  - enabled: 1
+    path: Assets/Scenes/Level2_SunkenFloodways.unity
+    guid: 7a8b27f2e3a611305bdb38d29464a524
+  - enabled: 1
+    path: Assets/Scenes/Level3_CrystalAbyss.unity
+    guid: 1cead7cff0d817175957c9bf76d96dc7
+  - enabled: 1
+    path: Assets/Scenes/Level4_ForgottenCatacombs.unity
+    guid: 3f1262074baf2b3d6b537595afd08a95
+  - enabled: 1
+    path: Assets/Scenes/Level5_DeepSanctum.unity
+    guid: 1c1882bae3649a7d2af7bdb7a19cde87
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

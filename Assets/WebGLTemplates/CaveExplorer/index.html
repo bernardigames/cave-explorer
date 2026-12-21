@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="stylesheet" href="TemplateData/style.css?v=__BUILD_VERSION__">
+</head>
+<body>
+  <main id="unity-container">
+    <header>
+      <svg class="mark" viewBox="0 0 40 48" aria-hidden="true">
+        <path fill="#bd642c" d="M19 47 3 35 1 24 10 10 10 22 20 11 18 0 32 13 35 23 39 18 38 34Z"/>
+        <path fill="#f4ad59" d="M19 47 6 32 12 24 13 30 23 15 32 31Z"/>
+        <path fill="#ffe5ab" d="M19 47 15 36 23 26 25 38Z"/>
+      </svg>
+      <div>
+        <h1>{{{ PRODUCT_NAME }}}</h1>
+        <p>5 Subterranean Depths · Dynamic Torchlight Exploration</p>
+      </div>
+      <button id="unity-fullscreen-button" aria-keyshortcuts="F" disabled>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/>
+        </svg>
+        Fullscreen <kbd>F</kbd>
+      </button>
+    </header>
+    <div id="unity-fullscreen-container">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+      <div id="unity-loading-container">
+        <svg class="cavern" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#100f10" opacity=".6" d="M0 0H800V500H0ZM84 302 185 427 309 476 469 465 615 413 708 294 653 130 537 65 503 98 488 55 398 26 247 59 203 143 197 95 133 154Z" fill-rule="evenodd"/>
+          <path fill="#080a0d" d="M0 0H335L220 26 170 57 148 144 140 92 89 176 61 286 78 335 105 299 115 358 183 411 237 443 395 500H0ZM800 0H498L611 35 626 81 645 61 678 114 708 241 720 184 759 297 715 360 667 377 648 317 624 400 580 451 436 500H800Z"/>
+        </svg>
+        <div class="meter">
+          <label for="progress">Lighting your torch... <span id="percent">0%</span></label>
+          <progress id="progress" max="100" value="0"></progress>
+        </div>
+      </div>
+      <div id="unity-warning" role="alert"></div>
+    </div>
+    <footer>
+      <ul aria-label="Controls">
+        <li><kbd>WASD</kbd> Move</li>
+        <li><kbd>Mouse</kbd> Look</li>
+        <li><kbd>T / L-Click</kbd> Place Ground / Wall Torch</li>
+        <li><kbd>Space / R-Click</kbd> Enter Unlocked Exit</li>
+        <li><kbd>Esc</kbd> Pause &amp; Release Cursor</li>
+      </ul>
+      <p>Click inside the cavern to capture your mouse and enable sound.</p>
+    </footer>
+  </main>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const fullscreen = document.querySelector("#unity-fullscreen-button");
+    const loading = document.querySelector("#unity-loading-container");
+    const meter = document.querySelector("#progress");
+    const percent = document.querySelector("#percent");
+
+    function unityShowBanner(message, type) {
+      const toast = document.createElement("div");
+      toast.textContent = message;
+      toast.className = type;
+      document.querySelector("#unity-warning").appendChild(toast);
+      if (type !== "error") setTimeout(() => toast.remove(), 5000);
+    }
+
+    const buildVersion = "__BUILD_VERSION__";
+    const cacheBust = "?v=" + encodeURIComponent(buildVersion);
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}" + cacheBust;
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}" + cacheBust,
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}" + cacheBust,
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}" + cacheBust,
+      streamingAssetsUrl: "StreamingAssets",
+      fullscreenElementID: "unity-fullscreen-container",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      showBanner: unityShowBanner
+    };
+
+    function showProgress(progress) {
+      meter.value = Math.floor(100 * progress);
+      percent.textContent = meter.value + "%";
+      if (progress >= 1) loading.hidden = true;
+    }
+
+    function fail(message) {
+      loading.hidden = true;
+      unityShowBanner(message, "error");
+    }
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onerror = () => fail("Unable to load the game. Please refresh to retry.");
+    script.onload = async () => {
+      try {
+        const unityInstance = await createUnityInstance(canvas, config, showProgress);
+        showProgress(1);
+        fullscreen.disabled = false;
+        fullscreen.onclick = () => {
+          unityInstance.SetFullscreen(1);
+          canvas.focus();
+        };
+        window.addEventListener("keydown", event => {
+          if (event.key.toLowerCase() === "f" && !event.repeat && !event.ctrlKey &&
+              !event.altKey && !event.metaKey && !document.fullscreenElement) {
+            fullscreen.click();
+          }
+        });
+      } catch (error) {
+        fail(error);
+      }
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Cave Explorer
+
+A first-person atmospheric cave exploration game built with Unity.
+
+**▶ Play online:** https://cave.bernardi.games
+
+## Overview
+
+Descend through five distinct subterranean levels armed with only a dim torch. Explore winding tunnels, light your way with placeable torches, uncover hidden discoveries, and find the exit to the next cave.
+
+## Features
+
+- **5 distinct subterranean levels**, each with its own layout and mood
+- **25 unique discoveries** to find, plus locked/unlocked **Level Exit** doors
+- **Dim carried torch** and **placeable ground/wall torches** that cast real shadows
+- **Exit Compass** that points to the exit once it is unlocked
+- **Per-level discovery timer** and an ending breakdown of your run
+- **Procedural audio** for ambience and effects
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Move | `WASD` |
+| Look | Mouse |
+| Place torch | `T` / Left-Click |
+| Jump | `Space` / Right-Click |
+| Pause / menu | `Esc` |
+
+## Tech Stack
+
+- Unity `6000.7.1f1`
+- Universal Render Pipeline (URP) `17.7.0`
+- Input System `6.7.0`
+
+## Building Locally
+
+1. Open the project in Unity `6000.7.1f1`.
+2. Use the editor menu **Cave Explorer**:
+   - **Build All 5 Levels**
+   - **Build Linux Player**
+   - **Build WebGL Player**
+
+## License
+
+Released under the [MIT License](LICENSE).
