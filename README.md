@@ -38,7 +38,6 @@ Descend through five distinct subterranean levels armed with only a dim torch. E
 1. Open the project in Unity `6000.7.1f1`.
 2. Use the editor menu **Cave Explorer**:
    - **Build All 5 Levels**
-   - **Build Linux Player**
    - **Build WebGL Player**
 
 ## License
