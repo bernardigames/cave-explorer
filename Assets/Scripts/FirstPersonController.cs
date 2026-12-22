@@ -127,11 +127,13 @@ namespace CaveExplorer
             }
 
             Gamepad gamepad = Gamepad.current;
-            Vector2 leftStick = gamepad != null ? gamepad.leftStick.ReadValue() : Vector2.zero;
+            Vector2 moveAndTurn = gamepad != null
+                ? Vector2.ClampMagnitude(gamepad.leftStick.ReadValue() + gamepad.dpad.ReadValue(), 1f)
+                : Vector2.zero;
 
             HandleCursor();
-            HandleLook(gamepad, leftStick.x);
-            HandleMovement(leftStick.y);
+            HandleLook(gamepad, moveAndTurn.x);
+            HandleMovement(moveAndTurn.y);
         }
 
         /// <summary>Locks/hides (true) or frees/shows (false) the cursor.</summary>

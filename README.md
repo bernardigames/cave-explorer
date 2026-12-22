@@ -21,9 +21,9 @@ Descend through five distinct subterranean levels armed with only a dim torch. E
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Move forward / backward | `W` / `S` | Left stick up / down |
+| Move forward / backward | `W` / `S` | Left stick or D-pad up / down |
 | Strafe | `A` / `D` | |
-| Turn left / right | Mouse | Left stick left / right |
+| Turn left / right | Mouse | Left stick or D-pad left / right |
 | Look | Mouse | Right stick |
 | Place torch | `T` / Left-click | RT / A |
 | Use unlocked exit | `Space` / Right-click | LT / B |
