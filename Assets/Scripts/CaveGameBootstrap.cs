@@ -11,8 +11,8 @@ namespace CaveExplorer
     [DefaultExecutionOrder(100)]
     public class CaveGameBootstrap : MonoBehaviour
     {
-        public const string PromptGroundTorch = "[T / LMB / RT] Place Ground Torch";
-        public const string PromptWallTorch = "[T / LMB / RT] Mount Wall Torch";
+        public const string PromptGroundTorch = "[T / LMB / RT / A] Place Ground Torch";
+        public const string PromptWallTorch = "[T / LMB / RT / A] Mount Wall Torch";
         public const string PromptTooClose = "Too close to another torch";
 
         [SerializeField] private FirstPersonController firstPerson;
@@ -29,7 +29,7 @@ namespace CaveExplorer
         [SerializeField] private string levelName = "The Cave";
 
         public const string AllDiscoveredHeadline = "ALL DISCOVERIES FOUND";
-        public const string AllDiscoveredDetail = "The Level Exit is now unlocked. Proceed to the exit and press [Space / RMB / LT] to continue.";
+        public const string AllDiscoveredDetail = "The Level Exit is now unlocked. Proceed to the exit and press [Space / RMB / LT / B] to continue.";
 
         private GameProgressionManager progression;
         private bool wired;
@@ -74,7 +74,12 @@ namespace CaveExplorer
             {
                 hud.OnPauseChanged += HandlePauseChanged;
                 hud.OnSensitivityChanged += HandleSensitivityChanged;
-                if (firstPerson != null) hud.SetInitialSensitivity(firstPerson.MouseSensitivity);
+                hud.OnStickInversionChanged += HandleStickInversionChanged;
+                if (firstPerson != null)
+                {
+                    hud.SetInitialSensitivity(firstPerson.MouseSensitivity);
+                    hud.SetInitialStickInversion(firstPerson.InvertStickX, firstPerson.InvertStickY);
+                }
             }
             if (firstPerson != null) firstPerson.OnFootstep += HandleFootstep;
             if (torchPlacement != null) torchPlacement.OnTorchPlaced += HandleTorchPlaced;
@@ -203,6 +208,7 @@ namespace CaveExplorer
             {
                 hud.OnPauseChanged -= HandlePauseChanged;
                 hud.OnSensitivityChanged -= HandleSensitivityChanged;
+                hud.OnStickInversionChanged -= HandleStickInversionChanged;
                 hud.OnRestartRequested -= HandleRestartRequested;
                 hud.OnStartGameRequested -= HandleStartGameRequested;
             }
@@ -248,6 +254,11 @@ namespace CaveExplorer
         private void HandleSensitivityChanged(float value)
         {
             if (firstPerson != null) firstPerson.MouseSensitivity = value;
+        }
+
+        private void HandleStickInversionChanged(bool invertX, bool invertY)
+        {
+            if (firstPerson != null) firstPerson.SetStickInversion(invertX, invertY);
         }
 
         private void HandleFootstep()

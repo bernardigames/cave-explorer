@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CaveExplorer
 {
     /// <summary>
-    /// Lets the player place torches with T, left-click, or the right trigger. Raycasts from the camera, classifies the surface
+    /// Lets the player place torches with T, left-click, RT, or A. Raycasts from the camera, classifies the surface
     /// (ground / wall / rejected ceiling), enforces a minimum spacing, then spawns the matching
     /// prefab (or a procedural fallback) with a shadow-casting URP point light + <see cref="TorchLightFlicker"/>.
     /// State is exposed via properties/events so HUD and audio can observe without coupling.
@@ -72,7 +72,18 @@ namespace CaveExplorer
         public IReadOnlyList<GameObject> PlacedTorches => placedTorches;
 
         /// <summary>When true placement input is ignored (driven by the pause menu via CaveGameBootstrap).</summary>
-        public bool IsPaused { get; set; }
+        public bool IsPaused
+        {
+            get => isPaused;
+            set
+            {
+                if (isPaused && !value) resumedFrame = Time.frameCount;
+                isPaused = value;
+            }
+        }
+
+        private bool isPaused;
+        private int resumedFrame = -1;
 
         private readonly List<GameObject> placedTorches = new List<GameObject>();
         private readonly List<Light> placedLights = new List<Light>();
@@ -129,8 +140,11 @@ namespace CaveExplorer
             // that locks the cursor (WebGL focus, title screen, unpausing) never plants a torch.
             bool clickPressed = mouse != null && mouse.leftButton.wasPressedThisFrame && cursorLocked && wasCursorLocked;
             Gamepad gamepad = Gamepad.current;
-            bool triggerPressed = gamepad != null && gamepad.rightTrigger.wasPressedThisFrame;
-            if (!paused && (keyPressed || clickPressed || triggerPressed))
+            // A can start the game or toggle a pause setting. Don't reuse it on the frame gameplay resumes.
+            bool gamepadPressed = gamepad != null
+                && (gamepad.rightTrigger.wasPressedThisFrame
+                    || (Time.frameCount != resumedFrame && gamepad.buttonSouth.wasPressedThisFrame));
+            if (!paused && (keyPressed || clickPressed || gamepadPressed))
             {
                 TryPlaceTorch();
             }

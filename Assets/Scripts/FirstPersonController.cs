@@ -15,6 +15,9 @@ namespace CaveExplorer
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
     {
+        private const string InvertStickXKey = "CaveExplorer.InvertStickX";
+        private const string InvertStickYKey = "CaveExplorer.InvertStickY";
+
         [Header("References")]
         [Tooltip("Camera transform that pitches up/down. Defaults to the first child Camera.")]
         [SerializeField] private Transform cameraTransform;
@@ -68,6 +71,18 @@ namespace CaveExplorer
             set => mouseSensitivity = Mathf.Max(0.001f, value);
         }
 
+        public bool InvertStickX { get; private set; }
+        public bool InvertStickY { get; private set; } = true;
+
+        public void SetStickInversion(bool invertX, bool invertY)
+        {
+            InvertStickX = invertX;
+            InvertStickY = invertY;
+            PlayerPrefs.SetInt(InvertStickXKey, invertX ? 1 : 0);
+            PlayerPrefs.SetInt(InvertStickYKey, invertY ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         public bool IsGrounded => controller != null && controller.isGrounded;
         public bool IsMoving { get; private set; }
         public Transform CameraTransform => cameraTransform;
@@ -75,6 +90,8 @@ namespace CaveExplorer
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            InvertStickX = PlayerPrefs.GetInt(InvertStickXKey, 0) != 0;
+            InvertStickY = PlayerPrefs.GetInt(InvertStickYKey, 1) != 0;
             if (cameraTransform == null)
             {
                 Camera cam = GetComponentInChildren<Camera>();
@@ -136,6 +153,9 @@ namespace CaveExplorer
             Vector2 delta = gamepad != null
                 ? gamepad.rightStick.ReadValue() * (gamepadLookSpeed * Time.deltaTime)
                 : Vector2.zero;
+
+            if (InvertStickX) delta.x = -delta.x;
+            if (InvertStickY) delta.y = -delta.y;
 
             Mouse mouse = Mouse.current;
             if (mouse != null && Cursor.lockState == CursorLockMode.Locked)

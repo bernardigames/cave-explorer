@@ -44,6 +44,8 @@ namespace CaveExplorer
         /// <summary>Fired when the player adjusts the mouse sensitivity slider (0.02 - 0.35).</summary>
         public event Action<float> OnSensitivityChanged;
 
+        public event Action<bool, bool> OnStickInversionChanged;
+
         /// <summary>Fired when the player selects Start Over on the Ending Screen.</summary>
         public event Action OnRestartRequested;
 
@@ -60,6 +62,8 @@ namespace CaveExplorer
         private bool isPaused;
         private bool isEndingScreen;
         private float mouseSensitivity = 0.10f;
+        private bool invertStickX;
+        private bool invertStickY = true;
         private string torchPrompt;
         private string exitPrompt;
         private int discoveredCount;
@@ -130,6 +134,9 @@ namespace CaveExplorer
         private bool hoverResume;
         private bool hoverQuit;
         private bool hoverSlider;
+        private bool hoverInvertX;
+        private bool hoverInvertY;
+        private bool selectInvertY;
         private bool isDraggingSlider;
         private bool mouseLeftPressed;
 
@@ -264,6 +271,7 @@ namespace CaveExplorer
 
             if (isPaused)
             {
+                UpdatePauseMenuGamepadInput(gamepad);
                 UpdatePauseMenuMouseInput();
             }
             else
@@ -469,6 +477,12 @@ namespace CaveExplorer
             mouseSensitivity = Mathf.Clamp(value, MinSensitivity, MaxSensitivity);
         }
 
+        public void SetInitialStickInversion(bool invertX, bool invertY)
+        {
+            invertStickX = invertX;
+            invertStickY = invertY;
+        }
+
         /// <summary>
         /// Explicitly sets pause state, cursor lock, and raises <see cref="OnPauseChanged"/>.
         /// </summary>
@@ -485,6 +499,7 @@ namespace CaveExplorer
             }
 
             isPaused = paused;
+            selectInvertY = false;
             if (!isPaused)
             {
                 ResetPauseMenuInputState();
@@ -498,6 +513,8 @@ namespace CaveExplorer
             hoverResume = false;
             hoverQuit = false;
             hoverSlider = false;
+            hoverInvertX = false;
+            hoverInvertY = false;
             isDraggingSlider = false;
             mouseLeftPressed = false;
         }
@@ -531,11 +548,13 @@ namespace CaveExplorer
             float vh,
             out Rect panelRect,
             out Rect sliderRect,
+            out Rect invertXRect,
+            out Rect invertYRect,
             out Rect resumeRect,
             out Rect quitRect)
         {
             const float panelW = 520f;
-            const float panelH = 470f;
+            const float panelH = 550f;
             float px = (vw - panelW) * 0.5f;
             float py = (vh - panelH) * 0.5f;
             float innerX = px + 44f;
@@ -543,8 +562,12 @@ namespace CaveExplorer
 
             panelRect = new Rect(px, py, panelW, panelH);
             sliderRect = new Rect(innerX, py + 250f, innerW, 24f);
-            resumeRect = new Rect(innerX, py + 304f, innerW, 50f);
-            quitRect = new Rect(innerX, py + 368f, innerW, 50f);
+            const float toggleGap = 12f;
+            float toggleWidth = (innerW - toggleGap) * 0.5f;
+            invertXRect = new Rect(innerX, py + 298f, toggleWidth, 44f);
+            invertYRect = new Rect(invertXRect.xMax + toggleGap, invertXRect.y, toggleWidth, invertXRect.height);
+            resumeRect = new Rect(innerX, py + 384f, innerW, 50f);
+            quitRect = new Rect(innerX, py + 448f, innerW, 50f);
         }
 
         private static void GetEndingScreenRects(
@@ -720,6 +743,22 @@ namespace CaveExplorer
             OnRestartRequested?.Invoke();
         }
 
+        private void UpdatePauseMenuGamepadInput(Gamepad gamepad)
+        {
+            if (gamepad == null) return;
+
+            if (gamepad.dpad.left.wasPressedThisFrame) selectInvertY = false;
+            if (gamepad.dpad.right.wasPressedThisFrame) selectInvertY = true;
+            if (gamepad.buttonSouth.wasPressedThisFrame) ToggleStickInversion(selectInvertY);
+        }
+
+        private void ToggleStickInversion(bool vertical)
+        {
+            if (vertical) invertStickY = !invertStickY;
+            else invertStickX = !invertStickX;
+            OnStickInversionChanged?.Invoke(invertStickX, invertStickY);
+        }
+
         private void UpdatePauseMenuMouseInput()
         {
             if (Screen.width <= 0 || Screen.height <= 0)
@@ -740,10 +779,13 @@ namespace CaveExplorer
                 screenPos.x / scale,
                 (Screen.height - screenPos.y) / scale);
 
-            GetPauseMenuRects(vw, vh, out _, out Rect sliderRect, out Rect resumeRect, out Rect quitRect);
+            GetPauseMenuRects(vw, vh, out _, out Rect sliderRect,
+                out Rect invertXRect, out Rect invertYRect, out Rect resumeRect, out Rect quitRect);
 
             mouseLeftPressed = mouse.leftButton.isPressed;
             hoverSlider = sliderRect.Contains(virtualMouse);
+            hoverInvertX = !isDraggingSlider && invertXRect.Contains(virtualMouse);
+            hoverInvertY = !isDraggingSlider && invertYRect.Contains(virtualMouse);
             hoverResume = !isDraggingSlider && resumeRect.Contains(virtualMouse);
             hoverQuit = QuitSupported && !isDraggingSlider && quitRect.Contains(virtualMouse);
 
@@ -753,6 +795,11 @@ namespace CaveExplorer
                 {
                     isDraggingSlider = true;
                     UpdateSensitivityFromSliderX(virtualMouse.x, sliderRect);
+                }
+                else if (hoverInvertX || hoverInvertY)
+                {
+                    selectInvertY = hoverInvertY;
+                    ToggleStickInversion(selectInvertY);
                 }
                 else if (hoverResume)
                 {
@@ -1012,7 +1059,7 @@ namespace CaveExplorer
             GUI.color = Color.white;
         }
 
-        private const string GamepadControls = "Left Stick Move  •  Right Stick Look  •  RT Place Torch  •  LT Use Exit  •  Menu Pause";
+        private const string GamepadControls = "Left Stick Move  •  Right Stick Look  •  RT / A Place Torch  •  LT / B Use Exit  •  Menu Pause";
 
         private void DrawBottomLeftControlHint(float vh)
         {
@@ -1502,7 +1549,8 @@ namespace CaveExplorer
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(0f, 0f, vw, vh), texDarkBackdrop);
 
-            GetPauseMenuRects(vw, vh, out Rect panelRect, out Rect sliderRect, out Rect resumeRect, out Rect quitRect);
+            GetPauseMenuRects(vw, vh, out Rect panelRect, out Rect sliderRect,
+                out Rect invertXRect, out Rect invertYRect, out Rect resumeRect, out Rect quitRect);
             float px = panelRect.x;
             float py = panelRect.y;
             float panelW = panelRect.width;
@@ -1540,8 +1588,19 @@ namespace CaveExplorer
 
             DrawPauseSlider(sliderRect, mouseSensitivity, MinSensitivity, MaxSensitivity, hoverSlider || isDraggingSlider);
 
-            // Resume & Quit buttons (rendered from InputSystem hover/press state)
-            DrawPauseButton(resumeRect, Gamepad.current != null ? "Resume (Menu)" : "Resume", hoverResume, hoverResume && mouseLeftPressed);
+            bool hasGamepad = Gamepad.current != null;
+            DrawPauseButton(invertXRect, invertStickX ? "Invert Stick X · On" : "Invert Stick X · Off",
+                hoverInvertX || (hasGamepad && !selectInvertY), hoverInvertX && mouseLeftPressed);
+            DrawPauseButton(invertYRect, invertStickY ? "Invert Stick Y · On" : "Invert Stick Y · Off",
+                hoverInvertY || (hasGamepad && selectInvertY), hoverInvertY && mouseLeftPressed);
+            if (hasGamepad)
+            {
+                DrawShadowedLabel(new Rect(innerX, invertXRect.yMax + 6f, innerW, 24f),
+                    "D-pad Left / Right to select  •  A to toggle", stylePauseSubtitle,
+                    new Color(0.78f, 0.75f, 0.69f, 0.9f));
+            }
+
+            DrawPauseButton(resumeRect, hasGamepad ? "Resume (Menu)" : "Resume", hoverResume, hoverResume && mouseLeftPressed);
             if (QuitSupported)
             {
                 DrawPauseButton(quitRect, "Quit to Desktop", hoverQuit, hoverQuit && mouseLeftPressed);

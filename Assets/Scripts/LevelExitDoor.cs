@@ -100,7 +100,7 @@ namespace CaveExplorer
             Gamepad gamepad = Gamepad.current;
             if ((keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                 || (mouse != null && mouse.rightButton.wasPressedThisFrame)
-                || (gamepad != null && gamepad.leftTrigger.wasPressedThisFrame))
+                || (gamepad != null && (gamepad.leftTrigger.wasPressedThisFrame || gamepad.buttonEast.wasPressedThisFrame)))
             {
                 triggered = true;
                 OnExitActivated?.Invoke();
@@ -124,7 +124,7 @@ namespace CaveExplorer
             {
                 return $"Level Exit  [Locked — {remainingDiscoveries} {(remainingDiscoveries == 1 ? "discovery" : "discoveries")} remaining]";
             }
-            return isFinalLevel ? "[Space / RMB / LT] Exit the Caves" : $"[Space / RMB / LT] Proceed to Level {nextLevelNumber}";
+            return isFinalLevel ? "[Space / RMB / LT / B] Exit the Caves" : $"[Space / RMB / LT / B] Proceed to Level {nextLevelNumber}";
         }
 
         /// <summary>Swings the leaf around its hinge edge (min local X of its renderer bounds); colliders follow the transform.</summary>
