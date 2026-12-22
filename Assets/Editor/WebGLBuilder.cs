@@ -10,7 +10,7 @@ namespace CaveExplorer.Editor
 {
     /// <summary>
     /// Builds a WebGL (browser) player that runs from any plain static HTTP server
-    /// (e.g. <c>python3 -m http.server</c>) — Gzip with decompression fallback means no
+    /// (e.g. <c>python3 -m http.server</c>) — Brotli with decompression fallback means no
     /// special Content-Encoding headers are required.
     /// Batchmode: -buildTarget WebGL -executeMethod CaveExplorer.Editor.WebGLBuilder.BuildWebGL
     /// Optional: -buildOutput /path/to/dir to override the default output folder.
@@ -93,13 +93,14 @@ namespace CaveExplorer.Editor
 
         private static void ConfigureWebGLSettings()
         {
-            // Gzip + JS decompression fallback: small downloads, works on any static server.
+            // Brotli + JS decompression fallback: small downloads, works on any static server.
+            // Hashed file names let deployed files be cached as immutable.
             PlayerSettings.WebGL.template = "PROJECT:CaveExplorer";
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.WebGL.dataCaching = true;
-            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
             PlayerSettings.runInBackground = true;
         }
 
