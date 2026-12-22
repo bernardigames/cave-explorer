@@ -1059,7 +1059,7 @@ namespace CaveExplorer
             GUI.color = Color.white;
         }
 
-        private const string GamepadControls = "Left Stick Move  •  Right Stick Look  •  RT / A Place Torch  •  LT / B Use Exit  •  Menu Pause";
+        private const string GamepadControls = "Left Stick Move / Turn  •  Right Stick Look  •  RT / A Place Torch  •  LT / B Use Exit  •  Menu Pause";
 
         private void DrawBottomLeftControlHint(float vh)
         {

@@ -31,7 +31,7 @@ namespace CaveExplorer
         [Header("Look")]
         [Tooltip("Degrees per pixel of mouse delta.")]
         [SerializeField] private float mouseSensitivity = 0.1f;
-        [Tooltip("Degrees per second at full right-stick deflection.")]
+        [Tooltip("Degrees per second at full stick deflection when looking or turning.")]
         [SerializeField] private float gamepadLookSpeed = 150f;
         [SerializeField] private float minPitch = -85f;
         [SerializeField] private float maxPitch = 85f;
@@ -126,9 +126,12 @@ namespace CaveExplorer
                 return;
             }
 
+            Gamepad gamepad = Gamepad.current;
+            Vector2 leftStick = gamepad != null ? gamepad.leftStick.ReadValue() : Vector2.zero;
+
             HandleCursor();
-            HandleLook();
-            HandleMovement();
+            HandleLook(gamepad, leftStick.x);
+            HandleMovement(leftStick.y);
         }
 
         /// <summary>Locks/hides (true) or frees/shows (false) the cursor.</summary>
@@ -147,15 +150,14 @@ namespace CaveExplorer
             }
         }
 
-        private void HandleLook()
+        private void HandleLook(Gamepad gamepad, float turnInput)
         {
-            Gamepad gamepad = Gamepad.current;
-            Vector2 delta = gamepad != null
-                ? gamepad.rightStick.ReadValue() * (gamepadLookSpeed * Time.deltaTime)
-                : Vector2.zero;
+            Vector2 stickLook = gamepad != null ? gamepad.rightStick.ReadValue() : Vector2.zero;
+            if (InvertStickX) stickLook.x = -stickLook.x;
+            if (InvertStickY) stickLook.y = -stickLook.y;
 
-            if (InvertStickX) delta.x = -delta.x;
-            if (InvertStickY) delta.y = -delta.y;
+            stickLook.x += turnInput;
+            Vector2 delta = stickLook * (gamepadLookSpeed * Time.deltaTime);
 
             Mouse mouse = Mouse.current;
             if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
@@ -174,10 +176,9 @@ namespace CaveExplorer
             }
         }
 
-        private void HandleMovement()
+        private void HandleMovement(float forwardInput)
         {
-            Gamepad gamepad = Gamepad.current;
-            Vector2 input = gamepad != null ? gamepad.leftStick.ReadValue() : Vector2.zero;
+            Vector2 input = new Vector2(0f, forwardInput);
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)

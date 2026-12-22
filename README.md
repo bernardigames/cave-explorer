@@ -21,7 +21,9 @@ Descend through five distinct subterranean levels armed with only a dim torch. E
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Move | `WASD` | Left stick |
+| Move forward / backward | `W` / `S` | Left stick up / down |
+| Strafe | `A` / `D` | |
+| Turn left / right | Mouse | Left stick left / right |
 | Look | Mouse | Right stick |
 | Place torch | `T` / Left-click | RT / A |
 | Use unlocked exit | `Space` / Right-click | LT / B |
@@ -29,7 +31,7 @@ Descend through five distinct subterranean levels armed with only a dim torch. E
 | Begin | `Enter` / `Space` / click Enter the Caves | A / Cross |
 | Start over after finishing | Click Start Over | A / Cross |
 
-The pause menu lets you invert controller look on each axis. Y is inverted by default. Use the D-pad and A to change the settings.
+The pause menu lets you invert right-stick look on each axis. Y is inverted by default. Use the D-pad and A to change the settings.
 
 ## Tech Stack
 
