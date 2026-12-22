@@ -19,13 +19,15 @@ Descend through five distinct subterranean levels armed with only a dim torch. E
 
 ## Controls
 
-| Action | Input |
-| --- | --- |
-| Move | `WASD` |
-| Look | Mouse |
-| Place torch | `T` / Left-Click |
-| Jump | `Space` / Right-Click |
-| Pause / menu | `Esc` |
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Move | `WASD` | Left stick |
+| Look | Mouse | Right stick |
+| Place torch | `T` / Left-click | RT |
+| Use unlocked exit | `Space` / Right-click | LT |
+| Pause / resume | `Esc` | Menu / Start |
+| Begin | `Enter` / `Space` / click Enter the Caves | A / Cross |
+| Start over after finishing | Click Start Over | A / Cross |
 
 ## Tech Stack
 

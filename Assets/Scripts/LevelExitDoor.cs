@@ -9,7 +9,7 @@ namespace CaveExplorer
     /// <summary>
     /// The level's exit. Starts locked; <see cref="Unlock"/> (called once every regular discovery is found)
     /// opens it visually and lights a beacon. While unlocked and the player is within
-    /// <see cref="interactDistance"/>, pressing Space raises <see cref="OnExitActivated"/> exactly once.
+    /// <see cref="interactDistance"/>, using the exit input raises <see cref="OnExitActivated"/> exactly once.
     /// Optional children: "LockBar" (hidden on unlock), "DoorLeaf" (swung ajar), "UnlockGlowAnchor" (light position).
     /// </summary>
     [DisallowMultipleComponent]
@@ -97,7 +97,10 @@ namespace CaveExplorer
             if (triggered || !IsUnlocked || !IsPlayerInRange || IsPaused) return;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
-            if ((keyboard != null && keyboard.spaceKey.wasPressedThisFrame) || (mouse != null && mouse.rightButton.wasPressedThisFrame))
+            Gamepad gamepad = Gamepad.current;
+            if ((keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                || (mouse != null && mouse.rightButton.wasPressedThisFrame)
+                || (gamepad != null && gamepad.leftTrigger.wasPressedThisFrame))
             {
                 triggered = true;
                 OnExitActivated?.Invoke();
@@ -121,7 +124,7 @@ namespace CaveExplorer
             {
                 return $"Level Exit  [Locked — {remainingDiscoveries} {(remainingDiscoveries == 1 ? "discovery" : "discoveries")} remaining]";
             }
-            return isFinalLevel ? "[Space / Right-Click] Exit the Caves" : $"[Space / Right-Click] Proceed to Level {nextLevelNumber}";
+            return isFinalLevel ? "[Space / RMB / LT] Exit the Caves" : $"[Space / RMB / LT] Proceed to Level {nextLevelNumber}";
         }
 
         /// <summary>Swings the leaf around its hinge edge (min local X of its renderer bounds); colliders follow the transform.</summary>

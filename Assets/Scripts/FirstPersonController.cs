@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace CaveExplorer
 {
     /// <summary>
-    /// First-person controller: WASD movement relative to look direction,
-    /// mouse look (yaw on the body, clamped pitch on the camera), gravity,
+    /// First-person controller: keyboard and gamepad movement relative to look direction,
+    /// mouse and gamepad look (yaw on the body, clamped pitch on the camera), gravity,
     /// footstep events and a gentle head-bob.
     /// Cursor/pause ownership: this component never unlocks the cursor on Escape —
     /// the pause UI owns Escape and drives <see cref="IsPaused"/> / <see cref="SetCursorLocked"/>.
@@ -28,6 +28,8 @@ namespace CaveExplorer
         [Header("Look")]
         [Tooltip("Degrees per pixel of mouse delta.")]
         [SerializeField] private float mouseSensitivity = 0.1f;
+        [Tooltip("Degrees per second at full right-stick deflection.")]
+        [SerializeField] private float gamepadLookSpeed = 150f;
         [SerializeField] private float minPitch = -85f;
         [SerializeField] private float maxPitch = 85f;
 
@@ -91,7 +93,7 @@ namespace CaveExplorer
 
         private void Start()
         {
-            SetCursorLocked(true);
+            if (!IsPaused) SetCursorLocked(true);
         }
 
         private void OnDisable()
@@ -130,13 +132,18 @@ namespace CaveExplorer
 
         private void HandleLook()
         {
+            Gamepad gamepad = Gamepad.current;
+            Vector2 delta = gamepad != null
+                ? gamepad.rightStick.ReadValue() * (gamepadLookSpeed * Time.deltaTime)
+                : Vector2.zero;
+
             Mouse mouse = Mouse.current;
-            if (mouse == null || Cursor.lockState != CursorLockMode.Locked)
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
             {
-                return;
+                delta += mouse.delta.ReadValue() * mouseSensitivity;
             }
 
-            Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
+            if (delta == Vector2.zero) return;
 
             transform.Rotate(0f, delta.x, 0f, Space.Self);
 
@@ -149,7 +156,8 @@ namespace CaveExplorer
 
         private void HandleMovement()
         {
-            Vector2 input = Vector2.zero;
+            Gamepad gamepad = Gamepad.current;
+            Vector2 input = gamepad != null ? gamepad.leftStick.ReadValue() : Vector2.zero;
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)

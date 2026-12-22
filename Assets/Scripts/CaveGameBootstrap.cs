@@ -11,8 +11,8 @@ namespace CaveExplorer
     [DefaultExecutionOrder(100)]
     public class CaveGameBootstrap : MonoBehaviour
     {
-        public const string PromptGroundTorch = "[T / Left-Click] Place Ground Torch";
-        public const string PromptWallTorch = "[T / Left-Click] Mount Wall Torch";
+        public const string PromptGroundTorch = "[T / LMB / RT] Place Ground Torch";
+        public const string PromptWallTorch = "[T / LMB / RT] Mount Wall Torch";
         public const string PromptTooClose = "Too close to another torch";
 
         [SerializeField] private FirstPersonController firstPerson;
@@ -29,7 +29,7 @@ namespace CaveExplorer
         [SerializeField] private string levelName = "The Cave";
 
         public const string AllDiscoveredHeadline = "ALL DISCOVERIES FOUND";
-        public const string AllDiscoveredDetail = "The Level Exit is now unlocked. Proceed to the exit and press [Space] to continue.";
+        public const string AllDiscoveredDetail = "The Level Exit is now unlocked. Proceed to the exit and press [Space / RMB / LT] to continue.";
 
         private GameProgressionManager progression;
         private bool wired;
@@ -294,7 +294,7 @@ namespace CaveExplorer
         private void HandleExitActivated()
         {
             if (gameEnded) return;
-            // The discovery check is throttled (~5 Hz); force it now so a player who presses Space the
+            // The discovery check is throttled (~5 Hz); force it now so a player who uses the exit the
             // instant the exit prompt appears always discovers and timestamps "Level Exit" first.
             if (discoverySystem != null) discoverySystem.CheckNow();
             progression.StopLevelTimer();

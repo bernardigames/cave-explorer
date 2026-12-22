@@ -44,10 +44,10 @@ namespace CaveExplorer
         /// <summary>Fired when the player adjusts the mouse sensitivity slider (0.02 - 0.35).</summary>
         public event Action<float> OnSensitivityChanged;
 
-        /// <summary>Fired when the player clicks Start Over on the Ending Screen.</summary>
+        /// <summary>Fired when the player selects Start Over on the Ending Screen.</summary>
         public event Action OnRestartRequested;
 
-        /// <summary>Fired when the player clicks Enter the Caves (or presses Enter/Space) on the Title Screen.</summary>
+        /// <summary>Fired when the player starts the game from the Title Screen.</summary>
         public event Action OnStartGameRequested;
 
         /// <summary>Whether the game is currently paused.</summary>
@@ -203,7 +203,7 @@ namespace CaveExplorer
 
             if (isEndingScreen)
             {
-                UpdateEndingScreenMouseInput();
+                UpdateEndingScreenInput();
                 return;
             }
 
@@ -254,7 +254,9 @@ namespace CaveExplorer
             }
 
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            Gamepad gamepad = Gamepad.current;
+            if ((kb != null && kb.escapeKey.wasPressedThisFrame)
+                || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
             {
                 SetPaused(!isPaused);
                 return;
@@ -596,7 +598,8 @@ namespace CaveExplorer
         private void UpdateTitleScreenInput()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+            if ((kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+                || (Gamepad.current?.buttonSouth.wasPressedThisFrame ?? false))
             {
                 ResetTitleScreenInputState();
                 OnStartGameRequested?.Invoke();
@@ -641,8 +644,21 @@ namespace CaveExplorer
             }
         }
 
-        private void UpdateEndingScreenMouseInput()
+        private void UpdateEndingScreenInput()
         {
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null)
+            {
+                if (gamepad.buttonSouth.wasPressedThisFrame)
+                {
+                    RestartFromEndingScreen();
+                    return;
+                }
+
+                float scroll = gamepad.rightStick.ReadValue().y * 450f * Time.unscaledDeltaTime;
+                endingScrollY = Mathf.Clamp(endingScrollY - scroll, 0f, endingMaxScrollY);
+            }
+
             if (Screen.width <= 0 || Screen.height <= 0)
             {
                 return;
@@ -651,7 +667,9 @@ namespace CaveExplorer
             Mouse mouse = Mouse.current;
             if (mouse == null)
             {
-                ResetEndingScreenInputState();
+                hoverStartOver = false;
+                hoverExitGame = false;
+                mouseLeftPressed = false;
                 return;
             }
 
@@ -685,16 +703,21 @@ namespace CaveExplorer
             {
                 if (hoverStartOver)
                 {
-                    isEndingScreen = false;
-                    ResetEndingScreenInputState();
-                    ApplyCursorState(false);
-                    OnRestartRequested?.Invoke();
+                    RestartFromEndingScreen();
                 }
                 else if (hoverExitGame)
                 {
                     QuitToDesktop();
                 }
             }
+        }
+
+        private void RestartFromEndingScreen()
+        {
+            isEndingScreen = false;
+            ResetEndingScreenInputState();
+            ApplyCursorState(false);
+            OnRestartRequested?.Invoke();
         }
 
         private void UpdatePauseMenuMouseInput()
@@ -989,6 +1012,8 @@ namespace CaveExplorer
             GUI.color = Color.white;
         }
 
+        private const string GamepadControls = "Left Stick Move  •  Right Stick Look  •  RT Place Torch  •  LT Use Exit  •  Menu Pause";
+
         private void DrawBottomLeftControlHint(float vh)
         {
             float alpha = 0.72f;
@@ -1003,7 +1028,9 @@ namespace CaveExplorer
                 alpha *= 0.4f;
             }
 
-            const string hintText = "WASD Move  •  T / LMB Place Torch  •  Space / RMB Enter Exit  •  Esc Pause";
+            string hintText = Gamepad.current != null
+                ? GamepadControls
+                : "WASD Move  •  T / LMB Place Torch  •  Space / RMB Enter Exit  •  Esc Pause";
             Rect rect = new Rect(36f, vh - 56f, 960f, 32f);
             DrawShadowedLabel(rect, hintText, styleHint, new Color(0.78f, 0.75f, 0.69f, alpha));
         }
@@ -1158,7 +1185,9 @@ namespace CaveExplorer
             GUI.DrawTexture(legendRect, texCardBg);
             DrawShadowedLabel(
                 legendRect,
-                "WASD Move  \u2022  Mouse Look  \u2022  T / LMB Place Torch  \u2022  Space / RMB Enter Exit  \u2022  Esc Pause",
+                Gamepad.current != null
+                    ? GamepadControls
+                    : "WASD Move  •  Mouse Look  •  T / LMB Place Torch  •  Space / RMB Enter Exit  •  Esc Pause",
                 styleTitleControls,
                 new Color(0.86f, 0.82f, 0.74f, 0.92f));
 
@@ -1177,7 +1206,7 @@ namespace CaveExplorer
             // Subtle keyboard shortcut hint
             DrawShadowedLabel(
                 new Rect(innerX, py + 382f, innerW, 24f),
-                "Press Enter or Space to begin",
+                "Press Enter, Space, or A / Cross to begin",
                 styleTitleHint,
                 new Color(0.70f, 0.66f, 0.59f, 0.72f));
         }
@@ -1266,7 +1295,7 @@ namespace CaveExplorer
             DrawEndingLevelCards(cardsAreaRect, prog != null ? prog.LevelRecords : null);
 
             // Start Over & Exit Game buttons (driven by InputSystem Mouse.current)
-            DrawPauseButton(startOverRect, "Start Over", hoverStartOver, hoverStartOver && mouseLeftPressed);
+            DrawPauseButton(startOverRect, Gamepad.current != null ? "Start Over (A / Cross)" : "Start Over", hoverStartOver, hoverStartOver && mouseLeftPressed);
             if (QuitSupported)
             {
                 DrawPauseButton(exitGameRect, "Exit Game", hoverExitGame, hoverExitGame && mouseLeftPressed);
@@ -1512,7 +1541,7 @@ namespace CaveExplorer
             DrawPauseSlider(sliderRect, mouseSensitivity, MinSensitivity, MaxSensitivity, hoverSlider || isDraggingSlider);
 
             // Resume & Quit buttons (rendered from InputSystem hover/press state)
-            DrawPauseButton(resumeRect, "Resume", hoverResume, hoverResume && mouseLeftPressed);
+            DrawPauseButton(resumeRect, Gamepad.current != null ? "Resume (Menu)" : "Resume", hoverResume, hoverResume && mouseLeftPressed);
             if (QuitSupported)
             {
                 DrawPauseButton(quitRect, "Quit to Desktop", hoverQuit, hoverQuit && mouseLeftPressed);

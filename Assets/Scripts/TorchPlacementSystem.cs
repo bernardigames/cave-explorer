@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CaveExplorer
 {
     /// <summary>
-    /// Lets the player place torches with T. Raycasts from the camera, classifies the surface
+    /// Lets the player place torches with T, left-click, or the right trigger. Raycasts from the camera, classifies the surface
     /// (ground / wall / rejected ceiling), enforces a minimum spacing, then spawns the matching
     /// prefab (or a procedural fallback) with a shadow-casting URP point light + <see cref="TorchLightFlicker"/>.
     /// State is exposed via properties/events so HUD and audio can observe without coupling.
@@ -59,7 +59,7 @@ namespace CaveExplorer
 
         /// <summary>Raised after a torch is spawned: (torch root, type, world position).</summary>
         public event Action<GameObject, TorchPlacementType, Vector3> OnTorchPlaced;
-        /// <summary>Raised when T is pressed but no valid surface is targeted.</summary>
+        /// <summary>Raised when placement is attempted but no valid surface is targeted.</summary>
         public event Action OnPlacementRejected;
 
         /// <summary>The surface type currently under the crosshair (None if invalid / out of reach / too close).</summary>
@@ -71,7 +71,7 @@ namespace CaveExplorer
         public int PlacedTorchCount => placedTorches.Count;
         public IReadOnlyList<GameObject> PlacedTorches => placedTorches;
 
-        /// <summary>When true the T key is ignored (driven by the pause menu via CaveGameBootstrap).</summary>
+        /// <summary>When true placement input is ignored (driven by the pause menu via CaveGameBootstrap).</summary>
         public bool IsPaused { get; set; }
 
         private readonly List<GameObject> placedTorches = new List<GameObject>();
@@ -128,7 +128,9 @@ namespace CaveExplorer
             // Only accept left-click when the cursor was already locked last frame, so the click
             // that locks the cursor (WebGL focus, title screen, unpausing) never plants a torch.
             bool clickPressed = mouse != null && mouse.leftButton.wasPressedThisFrame && cursorLocked && wasCursorLocked;
-            if (!paused && (keyPressed || clickPressed))
+            Gamepad gamepad = Gamepad.current;
+            bool triggerPressed = gamepad != null && gamepad.rightTrigger.wasPressedThisFrame;
+            if (!paused && (keyPressed || clickPressed || triggerPressed))
             {
                 TryPlaceTorch();
             }
